@@ -26,3 +26,32 @@ Use a UTF-8 JSON array. Each question needs non-blank question text, 2–26 stri
 PaperCheck compares options after normalizing Unicode and spacing. It preserves case and superscripts so x², X² and x2 remain distinct. It checks structure only. A teacher still needs to verify the correct answer and explanation.
 
 Exit status 0 means clean, 1 indicates validation issues and 2 indicates unreadable input or invalid JSON. No network or student data required.
+
+## 02 / QuizLens
+
+Which questions need review after a quiz? QuizLens reads anonymous responses
+offline and reports accuracy, skips and the most frequent wrong choices.
+It uses only the Python 3.9+ standard library.
+
+### Run the synthetic example
+
+    python3 quizlens.py responses.csv
+    python3 -m unittest -v
+
+    Q1  2/4 (50.0%)  skipped 0  top wrong B/C (1 each)
+    Q2  1/4 (25.0%)  skipped 0  top wrong D (2)
+    Q3  3/4 (75.0%)  skipped 1  top wrong -
+
+Start with Q2. Twice as many responses picked D as picked the key B.
+Check the wording and discuss why D might seem plausible.
+
+### CSV format
+
+Use one column per question. The first row holds the answer key (A–D).
+Each following row holds one response with the same number of columns.
+Omit headers, names and IDs. Use UTF-8. Case and surrounding spaces are ignored.
+Leave skipped cells empty (use "" for a single skipped question on a one-column quiz).
+
+Accuracy uses all responses, including skips. Skips never count as a wrong
+choice in the ranking. Ties appear alphabetically and a dash means nobody
+selected a wrong option. Invalid files exit with status 2 without a partial report.
