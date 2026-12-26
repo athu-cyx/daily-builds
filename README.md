@@ -55,3 +55,17 @@ Leave skipped cells empty (use "" for a single skipped question on a one-column 
 Accuracy uses all responses, including skips. Skips never count as a wrong
 choice in the ranking. Ties appear alphabetically and a dash means nobody
 selected a wrong option. Invalid files exit with status 2 without a partial report.
+
+### Explore the results offline
+
+    python3 quizlens.py responses.csv --html review.html
+
+Open the new file in a browser. The synthetic example has 50% overall accuracy
+(6 correct out of 12 answers) and one skip. Q2 appears first at 25% accuracy.
+Select its bar or press Enter on the row to see the key and A–D counts.
+
+The report sorts by accuracy, preserving question order on ties. It contains
+aggregate counts and the answer key, so keep it with the instructor until
+the quiz closes. No network, JavaScript or external assets are needed.
+Choose a fresh filename each time. Existing files are never overwritten.
+Omit --html for the original text report.

@@ -4,7 +4,7 @@ import csv
 from collections import Counter
 
 
-def analyze(stream):
+def read_counts(stream):
     rows = csv.reader(stream, strict=True)
     key = [cell.strip().upper() for cell in next(rows, [])]
     choices = {"A", "B", "C", "D"}
@@ -25,6 +25,12 @@ def analyze(stream):
     if not total:
         raise ValueError("at least one response is required")
 
+    return key, counts, total
+
+
+def analyze(stream):
+    key, counts, total = read_counts(stream)
+    choices = set("ABCD")
     report = []
     for i, (correct, tally) in enumerate(zip(key, counts), 1):
         wrong = choices - {correct}
@@ -42,10 +48,17 @@ def analyze(stream):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("responses", help="CSV with answer key in the first row")
+    parser.add_argument("--html", metavar="FILE", help="create a new offline dashboard")
     args = parser.parse_args()
     try:
         with open(args.responses, encoding="utf-8-sig", newline="") as stream:
-            print(*analyze(stream), sep="\n")
+            if not args.html:
+                print(*analyze(stream), sep="\n")
+                return
+            from dashboard import render
+            page = render(*read_counts(stream))
+        with open(args.html, "x", encoding="utf-8") as output:
+            output.write(page)
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))
 
