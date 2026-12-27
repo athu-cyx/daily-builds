@@ -69,3 +69,49 @@ aggregate counts and the answer key, so keep it with the instructor until
 the quiz closes. No network, JavaScript or external assets are needed.
 Choose a fresh filename each time. Existing files are never overwritten.
 Omit --html for the original text report.
+
+## 03 / FormPair
+
+Make two disjoint exam forms with the same marks and question count in
+each topic. FormPair works offline with Python 3.9+ and the standard library.
+
+### Run the synthetic bank
+
+    python3 formpair.py bank.csv
+    python3 -m unittest -v
+
+Each row shows the question ID to put in the same slot on each paper.
+
+    Topic | Marks | Form A | Form B
+    Algebra | 2 | A2 | A1
+    Algebra | 2 | A3 | A4
+    Geometry | 1 | G2 | G1
+    Geometry | 1 | G3 | G4
+    Probability | 2 | P1 | P2
+    Per form | Questions 5 | Marks 8
+    Expected marks A 4.64, B 4.64, gap 0.00
+
+Putting the harder question from every pair on A would leave a 0.30-mark
+gap. Switching A1 with A2 and G1 with G2 closes that gap in this example.
+
+### Prepare a bank
+
+Use a UTF-8 CSV with the exact header in [bank.csv](bank.csv). Use unique
+question IDs (case-insensitive), consistent topic spelling (case-sensitive),
+whole marks from 1 to 100 and a whole success percentage from 0 to 100.
+Use aggregate rates from comparable quizzes. Keep names and individual
+responses out of the bank. Each topic and mark value combination needs
+an even number of items. The bank limit is 2,000 marks across both forms.
+Invalid input exits with status 2 before printing any assignment.
+
+### How the split works
+
+Within each topic and mark value, the tool sorts by success rate and pairs
+neighbours, breaking ties by ID. It gives one item from each pair to each
+form. Expected marks are the sum of marks times success probability,
+assuming full credit or zero. A subset-sum calculation in hundredths of
+a mark finds the smallest possible gap for these fixed pairs. The tests
+compare the result with exhaustive search on 96 small synthetic banks.
+
+Equal estimates do not prove two exams are equally difficult. Check the
+actual wording, topic coverage, solution time and answer keys before use.
